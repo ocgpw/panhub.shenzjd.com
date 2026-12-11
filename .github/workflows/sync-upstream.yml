@@ -1,0 +1,35 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge upstream main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/wu529778790/panhub.shenzjd.com.git || true
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date"
+            exit 0
+          fi
+          git merge upstream/main --no-edit -X theirs
+          sed -i 's/"name": "panhub"/"name": "panhub-shenzjd-com"/' wrangler.jsonc
+          if ! git diff --quiet; then
+            git add wrangler.jsonc
+            git commit -m "chore: keep Worker name panhub-shenzjd-com"
+          fi
+          git push origin HEAD:main
