@@ -10,7 +10,7 @@
  * 手动部署：npx wrangler deploy
  */
 {
-  "name": "panhub",
+  "name": "panhub-shenzjd-com",
   "compatibility_date": "2026-09-24",
   "assets": {
     "directory": "./dist",
